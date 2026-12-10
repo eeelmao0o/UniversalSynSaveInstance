@@ -1,0 +1,58 @@
+name: Deploy Docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - saveinstance.luau
+      - README.md
+      - moonwave.toml
+      - .moonwave/**
+      - pages/**
+      - .github/workflows/docs.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Configure GitHub Pages URL
+        run: |
+          sed -i 's|^url = ".*"|url = "https://luau.github.io"|' moonwave.toml
+          grep -q '^url = "https://luau\.github\.io"' moonwave.toml
+
+      - name: Build Moonwave docs
+        env:
+          NPM_CONFIG_AUDIT: "false"
+          NPM_CONFIG_FUND: "false"
+        run: |
+          npm install -g moonwave@1.4.2
+          moonwave build --code saveinstance.luau
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,45 @@
+name: Deploy Docs
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - saveinstance.luau
+      - README.md
+      - moonwave.toml
+      - .moonwave/**
+      - pages/**
+      - .forgejo/workflows/docs.yml
+  workflow_dispatch:
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: codeberg-small
+    steps:
+      - uses: https://data.forgejo.org/actions/checkout@v7
+
+      - uses: https://data.forgejo.org/actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Build Moonwave docs
+        env:
+          NPM_CONFIG_AUDIT: "false"
+          NPM_CONFIG_FUND: "false"
+        run: |
+          npm install -g moonwave@1.4.2
+          moonwave build --code saveinstance.luau
+
+      - uses: https://codeberg.org/git-pages/action@v2
+        with:
+          site: https://phoriah.codeberg.page/UniversalSynSaveInstance/
+          token: ${{ forgejo.token }}
+          source: build/
+          strict: true
+          comment: ${{ forgejo.sha }}
