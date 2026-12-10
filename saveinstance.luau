@@ -2968,7 +2968,32 @@ do
 		},
 		PartOperation = {
 			Content = function(instance)
-				return Content.fromUri(gethiddenproperty_fallback(instance, "AssetId"))
+				-- PATCH: the original called gethiddenproperty_fallback only; it is nil by default
+				-- (RiskyServicesDisabled.UGC = true), so the call errored and every union lost its geometry.
+				-- Try the executor's gethiddenproperty first, then the UGC fallback; skip only this union on failure.
+				local id
+				if gethiddenproperty then
+					local ok, r = pcall(gethiddenproperty, instance, "AssetId")
+					if ok then
+						id = r
+					end
+				end
+				if (id == nil or id == "") and gethiddenproperty_fallback then
+					local ok, r = pcall(gethiddenproperty_fallback, instance, "AssetId")
+					if ok then
+						id = r
+					end
+				end
+				if typeof(id) == "Content" then
+					return id
+				end
+				if type(id) == "number" and id > 0 then
+					id = "rbxassetid://" .. id
+				end
+				if type(id) ~= "string" or id == "" then
+					return __BREAK
+				end
+				return Content.fromUri(id)
 			end,
 			InitialSize = "MeshSize",
 		},
@@ -5399,6 +5424,9 @@ local function synsaveinstance(...)
 		if GHPFFailed and Fallback then
 			local ok, result = pcall(Fallback, instance)
 			if ok then
+				if result == __BREAK then -- PATCH: per-instance skip, keep Fallback for the next instance
+					return __BREAK
+				end
 				return anonymize(result, ValueType)
 			end
 			property.Fallback = nil
