@@ -1,7 +1,8 @@
 --!native
 --!optimize 2
 --!divine-intellect
--- https://discord.gg/wx4ThpAsmw
+-- eeelmao SaveInstance - https://github.com/eeelmao0o/UniversalSynSaveInstance
+-- Based on UniversalSynSaveInstance https://discord.gg/wx4ThpAsmw by phoriah (AGPL-3.0, see LICENSE)
 
 local function string_find(s, pattern, init)
 	return string.find(s, pattern, init, true)
@@ -3865,7 +3866,7 @@ end
 	Save the current place, one [Instance], or a group of [Instance]s. Example:
 	```lua
 	local Params = {
-		RepoURL = "https://raw.githubusercontent.com/luau/UniversalSynSaveInstance/main/",
+		RepoURL = "https://raw.githubusercontent.com/eeelmao0o/UniversalSynSaveInstance/refs/heads/fix/union-geometry/",
 		BackupURL = "https://codeberg.org/phoriah/UniversalSynSaveInstance/raw/branch/main/",
 		USSI = "saveinstance",
 		Extension = ".luau",
@@ -5149,7 +5150,7 @@ local function synsaveinstance(...)
 			assetSourceBlock = "--[" .. eq .. "[\n" .. recoveredSource .. "\n]" .. eq .. "]\n\n"
 		end
 
-		value = "-- Saved by UniversalSynSaveInstance (Join to Copy Games) https://discord.gg/wx4ThpAsmw\n\n"
+		value = "-- Saved by eeelmao SaveInstance (based on UniversalSynSaveInstance https://discord.gg/wx4ThpAsmw)\n\n"
 			.. (hasLinkedSource and "-- Original Source: https://assetdelivery.roblox.com/v1/asset/?" .. (linkedKey and string.find(
 				linkedKey,
 				"%a"
@@ -6459,7 +6460,7 @@ local function synsaveinstance(...)
 
 				return table.concat({
 					"--[[\n",
-					"\t\tThank you for using UniversalSynSaveInstance (Join to Copy Games) https://discord.gg/wx4ThpAsmw\n\n",
+					"\t\tSaved with eeelmao SaveInstance (based on UniversalSynSaveInstance https://discord.gg/wx4ThpAsmw)\n\n",
 					recoveredNote,
 					flattenedNote,
 					changesNote,

@@ -1,7 +1,7 @@
 # Local patches
 
-Fork of [UniversalSynSaveInstance](https://codeberg.org/phoriah/UniversalSynSaveInstance) (AGPL-3.0).
-Upstream remote: `upstream`. This fork: `origin`.
+eeelmao SaveInstance is based on UniversalSynSaveInstance https://discord.gg/wx4ThpAsmw
+(source: https://codeberg.org/phoriah/UniversalSynSaveInstance, AGPL-3.0). This file lists what changed.
 
 ## 1. Union geometry lost (`PartOperation.Content`)
 
@@ -18,18 +18,25 @@ first error `readProperty` sets `property.Fallback = nil`, so every union after 
 
 Not tested in Roblox yet.
 
+## 2. Branding
+
+`saveinstance.luau` / `saveinstance.lua`: header and the notices written into every save say
+"eeelmao SaveInstance (based on UniversalSynSaveInstance https://discord.gg/wx4ThpAsmw)".
+The credit string is required by LICENSE section 7(b).
+
+## 3. Menu and Laporan Asset
+
+- `menu.luau`: window with the "Save Place" and "Laporan Asset" tabs. Loads the other files from GitHub,
+  falls back to `ussi_dev/` in the executor workspace.
+- `dev/asset_report.luau`: lists every asset ID in the place, looks up the owner with
+  `MarketplaceService:GetProductInfo`, flags assets not owned by the game owner. Runs standalone or inside the menu
+  (pass a Frame as the first chunk argument).
+
 ## Workflow
 
 ```powershell
-# edit saveinstance.luau, then copy it to the executor (clear ussi_cache after a fix):
+# copy edits to the executor (clear ussi_cache after a fix):
 .\dev\sync.ps1 -Workspace "C:\path\to\executor\workspace" -ClearCache
 ```
 
-In the executor run `dev/loader_local.luau` (copied to `ussi_dev/loader_local.luau`).
-
-Pull upstream updates:
-
-```powershell
-git fetch upstream
-git merge upstream/main
-```
+In the executor: `getgenv().ESI_PREFER_LOCAL = true`, then load `ussi_dev/menu.luau`.
